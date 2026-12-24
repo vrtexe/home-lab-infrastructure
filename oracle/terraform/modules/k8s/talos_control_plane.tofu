@@ -15,7 +15,8 @@ resource "talos_machine_configuration_apply" "control_plane" {
   endpoint                    = each.value.public_ip
 
   lifecycle {
-    ignore_changes = [config_patches]
+    # The Cilium manifest: Helm generates new certificates on every render
+    ignore_changes = [config_patches[1]]
   }
 
   config_patches = [
