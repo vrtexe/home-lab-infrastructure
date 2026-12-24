@@ -2,9 +2,24 @@ crds:
   keep: false
 
 global:
-  domain: argocd.cloud.vrtexe.com
+  domain: argocd.home.vrtexe.com
 
 configs:
+  params:
+    server.insecure: true
+  cm:
+    # Login is Keycloak only; re-enable for break-glass with kubectl if SSO is down
+    admin.enabled: false
+    url: https://argocd.home.vrtexe.com
+    oidc.config: |
+      name: Keycloak
+      issuer: https://auth.cloud.vrtexe.com/realms/homelab
+      clientID: argocd
+      clientSecret: $oidc.keycloak.clientSecret
+      requestedScopes: ["openid", "profile", "email", "groups"]
+  rbac:
+    policy.csv: |
+      g, admins, role:admin
   repositories:
     homelab-gitops:
       url: https://github.com/vrtexe/homelab-gitops.git

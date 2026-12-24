@@ -2,10 +2,6 @@ variable "cluster_vip_shared_ip" {
   default = "192.168.100.20"
 }
 
-variable "kubelet_node_ip_subnet" {
-  default = "192.168.100.0/24"
-}
-
 variable "kubernetes_version" {
   type    = string
   default = "1.36.1"
@@ -35,10 +31,10 @@ variable "cluster_image_url" {
 variable "cluster_data" {
   description = "Cluster data for Talos control plane configuration"
   type = object({
-    cpu           = optional(number)
-    memory        = optional(number)
-    disk          = optional(number)
-    install_disk  = string
+    cpu          = optional(number)
+    memory       = optional(number)
+    disk         = optional(number)
+    install_disk = string
     control_planes = map(object({
       host         = string
       name_vm      = string

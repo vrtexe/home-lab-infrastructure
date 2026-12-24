@@ -60,17 +60,3 @@ module "flux" {
 
   flux_git_token = var.github_flux_token
 }
-
-module "cloudflare" {
-  source     = "./modules/cloudflare"
-  depends_on = [module.helm]
-
-  providers = {
-    cloudflare = cloudflare
-    kubernetes = kubernetes
-  }
-
-  cloudflare_api_token  = var.cloudflare_api_token
-  cloudflare_account_id = var.cloudflare_account_id
-  cloudflare_zone_id    = var.cloudflare_zone_id
-}

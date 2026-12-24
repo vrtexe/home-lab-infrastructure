@@ -16,9 +16,5 @@ terraform {
       source  = "opentofu/kubernetes"
       version = "3.2.1"
     }
-    cloudflare = {
-      source = "cloudflare/cloudflare"
-      version = "5.27.0"
-    }
   }
 }

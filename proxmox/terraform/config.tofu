@@ -31,7 +31,3 @@ provider "kubernetes" {
   client_certificate     = base64decode(local.kube_client.client_certificate)
   client_key             = base64decode(local.kube_client.client_key)
 }
-
-provider "cloudflare" {
-  api_token = var.cloudflare_api_token
-}

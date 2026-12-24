@@ -1,16 +1,3 @@
-# variable "talos_image_version" {
-#   description = "Talos image version"
-#   type        = string
-#   default     = "v1.13.4"
-# }
-
-# variable "talos_image_config" {
-#   description = "Talos image configuration"
-#   type        = object(any)
-#   default     = {}
-# }
-
-
 variable "talos_image" {
   description = "Talos image configuration"
   type = object({

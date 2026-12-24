@@ -1,5 +1,8 @@
 machine:
   type: controlplane
+  nodeLabels:
+    topology.kubernetes.io/region: homelab
+    topology.kubernetes.io/zone: pve
   install:
     disk: ${install_disk}
     image: ${install_image}
@@ -19,8 +22,12 @@ machine:
         vip:
           ip: ${vip_shared_ip}
 cluster:
+  apiServer:
+    env:
+      GOMEMLIMIT: "3200MiB"
+      GOGC: "50"
   network:
     cni:
       name: none
   proxy:
-    disabled: false
+    disabled: true

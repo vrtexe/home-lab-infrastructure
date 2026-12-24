@@ -1,0 +1,20 @@
+gitRepository:
+  spec:
+    url: https://github.com/vrtexe/homelab-flux.git
+    ref:
+      branch: main
+    interval: 5m
+    secretRef:
+      name: flux-git-auth
+
+kustomization:
+  spec:
+    path: .
+    interval: 5m
+    prune: true
+
+secret:
+  create: true
+  data:
+    username: git
+    password: ""

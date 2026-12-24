@@ -12,7 +12,7 @@ variable "argocd_config" {
       version    = optional(string, "2.0.5")
       repository = optional(string, "oci://ghcr.io/argoproj/argo-helm")
       namespace  = optional(string, "argocd")
-      values = optional(map(any), {})
+      values     = optional(map(any), {})
       }), {
       name   = "argocd-apps"
       chart  = "argocd-apps"

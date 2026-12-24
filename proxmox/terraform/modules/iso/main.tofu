@@ -19,6 +19,3 @@ output "image_data" {
   value = data.talos_image_factory_urls.this
 }
 
-locals {
-  test = data.talos_image_factory_urls.this.urls.iso_secureboot
-}

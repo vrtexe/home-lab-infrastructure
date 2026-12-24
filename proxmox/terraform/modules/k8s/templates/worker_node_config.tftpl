@@ -1,5 +1,8 @@
 machine:
   type: worker
+  nodeLabels:
+    topology.kubernetes.io/region: homelab
+    topology.kubernetes.io/zone: pve
   install:
     disk: ${install_disk}
     image: ${install_image}
@@ -17,4 +20,4 @@ cluster:
     cni:
       name: none
   proxy:
-    disabled: false
+    disabled: true
