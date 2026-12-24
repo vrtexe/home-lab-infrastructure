@@ -27,7 +27,7 @@ resource "oci_core_instance" "node" {
 
   source_details {
     source_type             = "image"
-    source_id               = oci_core_image.talos.id
+    source_id               = one(oci_core_image.talos[*].id)
     boot_volume_size_in_gbs = coalesce(each.value.disk, var.cluster_data.disk)
   }
 

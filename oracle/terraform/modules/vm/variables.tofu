@@ -37,6 +37,12 @@ variable "console_public_key" {
   default     = null
 }
 
+variable "import_image" {
+  description = "Import the Talos custom image; only needed to create a node (uses the custom-image-count quota)"
+  type        = bool
+  default     = false
+}
+
 variable "image_shapes" {
   description = "Shapes the imported custom image is marked compatible with"
   type        = list(string)

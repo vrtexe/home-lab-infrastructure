@@ -42,6 +42,8 @@ resource "oci_objectstorage_object" "talos_image" {
 }
 
 resource "oci_core_image" "talos" {
+  count = var.import_image ? 1 : 0
+
   compartment_id = var.compartment_id
   display_name   = local.image_name
   launch_mode    = "PARAVIRTUALIZED"
@@ -72,8 +74,10 @@ data "oci_core_compute_global_image_capability_schemas" "this" {}
 # Leaving BIOS enabled is what makes Talos images drop to the UEFI shell
 # (https://github.com/siderolabs/talos/issues/12557).
 resource "oci_core_compute_image_capability_schema" "talos" {
+  count = var.import_image ? 1 : 0
+
   compartment_id = var.compartment_id
-  image_id       = oci_core_image.talos.id
+  image_id       = oci_core_image.talos[0].id
   display_name   = "${local.image_name}-capabilities"
 
   compute_global_image_capability_schema_version_name = data.oci_core_compute_global_image_capability_schemas.this.compute_global_image_capability_schemas[0].current_version_name
@@ -89,13 +93,13 @@ resource "oci_core_compute_image_capability_schema" "talos" {
 }
 
 resource "oci_core_shape_management" "talos" {
-  for_each = toset(var.image_shapes)
+  for_each = toset(var.import_image ? var.image_shapes : [])
 
   compartment_id = var.compartment_id
-  image_id       = oci_core_image.talos.id
+  image_id       = oci_core_image.talos[0].id
   shape_name     = each.value
 }
 
 output "image_id" {
-  value = oci_core_image.talos.id
+  value = one(oci_core_image.talos[*].id)
 }

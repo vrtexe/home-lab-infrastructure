@@ -90,6 +90,12 @@ variable "talos_image" {
   default = {}
 }
 
+variable "import_image" {
+  description = "Import the Talos custom image; only needed to create a node (uses the custom-image-count quota)"
+  type        = bool
+  default     = false
+}
+
 variable "kubernetes_version" {
   type    = string
   default = "1.36.1"

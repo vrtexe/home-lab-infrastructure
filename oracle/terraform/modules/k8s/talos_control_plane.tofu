@@ -11,7 +11,8 @@ resource "talos_machine_configuration_apply" "control_plane" {
   client_configuration        = talos_machine_secrets.this.client_configuration
   machine_configuration_input = data.talos_machine_configuration.control_plane.machine_configuration
   for_each                    = var.control_planes
-  node                        = each.value.public_ip
+  node                        = each.value.private_ip
+  endpoint                    = each.value.public_ip
 
   lifecycle {
     ignore_changes = [config_patches]

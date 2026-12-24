@@ -2,6 +2,8 @@
 # Usage: ./scripts/talos.sh dashboard | services | logs kubelet | ...
 cd "$(dirname "$0")/.." || exit 1
 
-node="$(tofu output -json nodes | jq -r '.["control-plane-1"].public_ip')"
+nodes="$(tofu output -json nodes)"
+node="$(jq -r '.["control-plane-1"].private_ip' <<<"$nodes")"
+endpoint="$(jq -r '.["control-plane-1"].public_ip' <<<"$nodes")"
 
-talosctl --nodes="$node" --endpoints="$node" --talosconfig .data/talos_config.yaml "${@}"
+talosctl --nodes="$node" --endpoints="$endpoint" --talosconfig .data/talos_config.yaml "${@}"

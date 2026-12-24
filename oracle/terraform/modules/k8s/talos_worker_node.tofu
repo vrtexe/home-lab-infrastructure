@@ -10,7 +10,8 @@ resource "talos_machine_configuration_apply" "worker_node" {
   client_configuration        = talos_machine_secrets.this.client_configuration
   machine_configuration_input = data.talos_machine_configuration.worker_node.machine_configuration
   for_each                    = var.workers
-  node                        = each.value.public_ip
+  node                        = each.value.private_ip
+  endpoint                    = each.value.public_ip
   config_patches = [
     templatefile("${path.module}/templates/worker_node_config.tftpl", {
       install_disk  = var.install_disk

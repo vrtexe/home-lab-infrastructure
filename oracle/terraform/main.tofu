@@ -33,6 +33,7 @@ module "vm" {
   availability_domain_index = var.availability_domain_index
   cluster_name              = var.cluster_name
   talos_image               = module.iso.image_data
+  import_image              = var.import_image
   cluster_data              = var.cluster_data
   console_public_key        = var.console_ssh_public_key_path == null ? null : file(pathexpand(var.console_ssh_public_key_path))
 }
