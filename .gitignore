@@ -1,2 +1,7 @@
 legacy
 proxmox/data/tokens
+/gitops/
+/charts/
+/flux/
+/.agents/
+/.remember/

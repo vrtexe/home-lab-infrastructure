@@ -1,0 +1,17 @@
+# Endpoint and keys come from the homelab-tofu-state profile in ~/.aws, because this repository is public
+terraform {
+  backend "s3" {
+    bucket         = "homelab-tofu-state"
+    key            = "proxmox/terraform.tfstate"
+    profile        = "homelab-tofu-state"
+    region         = "eu-frankfurt-1"
+    use_path_style = true
+    use_lockfile   = true
+
+    skip_credentials_validation = true
+    skip_region_validation      = true
+    skip_requesting_account_id  = true
+    skip_metadata_api_check     = true
+    skip_s3_checksum            = true
+  }
+}
