@@ -1,0 +1,8 @@
+# https://github.com/siderolabs/image-factory/
+# OCI Always Free compute is Ampere (arm64), so no intel-ucode / qemu-guest-agent here
+customization:
+  systemExtensions:
+    officialExtensions:
+      - siderolabs/iscsi-tools
+  # UEFI-only bootloader; A1 shapes only boot UEFI anyway
+  bootloader: sd-boot

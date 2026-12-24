@@ -1,0 +1,21 @@
+machine:
+  type: controlplane
+  install:
+    disk: ${install_disk}
+    image: ${install_image}
+  # Public IP is NAT'd by OCI and not on the interface, so it has to be added explicitly
+  certSANs:
+    - ${public_ip}
+  time:
+    servers:
+      - 169.254.169.254
+cluster:
+  allowSchedulingOnControlPlanes: ${allow_scheduling}
+  apiServer:
+    certSANs:
+      - ${public_ip}
+  network:
+    cni:
+      name: none
+  proxy:
+    disabled: false

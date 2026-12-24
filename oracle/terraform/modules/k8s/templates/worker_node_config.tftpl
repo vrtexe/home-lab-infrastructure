@@ -1,0 +1,16 @@
+machine:
+  type: worker
+  install:
+    disk: ${install_disk}
+    image: ${install_image}
+  certSANs:
+    - ${public_ip}
+  time:
+    servers:
+      - 169.254.169.254
+cluster:
+  network:
+    cni:
+      name: none
+  proxy:
+    disabled: false
