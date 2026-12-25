@@ -38,7 +38,7 @@ This document tracks the remaining work planned for the two-cluster homelab setu
 - [x] **Migrate remaining Proxmox secrets to OpenBao + ESO:** Move `cert-manager/desec-secret`, `csi-proxmox` credentials, `crossplane-system/oci-creds`, `frp/frp-token`, `forgejo/forgejo-admin`, and the Tailscale subnet-router auth key into OpenBao KV v2 with `ExternalSecret` resources. The CSI credentials stay outside OpenBao, because its volume depends on them. The Tailscale key is no longer needed; the router keeps its own identity.
 - [x] **Sync OCI cluster secrets from OpenBao:** Replace manually created secrets on `talos-oci` (`keycloak-admin`, `keycloak-db-creds`, `headscale-oidc`, `desec-credentials`, `frp-token`, `anubis-key`, CrowdSec bouncer key) with OpenBao-backed ESO sync. ESO on Proxmox pushes them with `PushSecret`, so nothing extra runs on OCI.
 - [x] **Automate OpenBao OIDC setup on cold boot:** Add an idempotent Job that configures `auth/oidc` once Keycloak is reachable so clean-slate rebuilds require no manual `bao` commands. See `manifests/proxmox/openbao` in the GitOps repository.
-- [ ] **Single-token cold bootstrap (`SECRET_REPO` + SOPS + Age):** Create a private secret repository holding SOPS + Age encrypted Day-0 secrets (`openbao-unseal-key`, OpenBao seed KV bundle, Proxmox/OCI/deSEC credentials) and a single bootstrap script that initializes Proxmox, injects the unseal key, seeds OpenBao if empty, and hands off everything else to Argo CD, ESO, and Crossplane.
+- [x] **Single-token cold bootstrap (`SECRET_REPO` + SOPS + Age):** Create a private secret repository holding SOPS + Age encrypted Day-0 secrets (`openbao-unseal-key`, OpenBao seed KV bundle, Proxmox/OCI/deSEC credentials) and a single bootstrap script that initializes Proxmox, injects the unseal key, seeds OpenBao if empty, and hands off everything else to Argo CD, ESO, and Crossplane. The private repository `homelab-secrets` holds the encrypted secrets, the script and the runbook. A complete rebuild has not been tested.
 
 ---
 
@@ -50,7 +50,10 @@ Target bucket: OCI Object Storage `homelab-backups` (already provisioned via Cro
 - [x] **CloudNativePG backups:** Configure scheduled backups and WAL archiving for `pg-shared` (Keycloak database) to `homelab-backups`. Move to the Barman Cloud plugin before upgrading the operator to 1.32.
 - [x] **Headscale and Forgejo backups:** Add scheduled CronJobs backing up Headscale SQLite and Forgejo data to `homelab-backups`.
 - [ ] **PVC-level backups (optional):** Evaluate VolSync for `proxmox-lvm` volume snapshots into `homelab-backups`.
-- [x] **Restore drill:** Run at least one end-to-end restore test (OpenBao Raft snapshot and CloudNativePG recovery) to verify backups are usable. Done on 2026-12-25 for OpenBao and the Keycloak database. Forgejo and Headscale are still to be tested from the bucket.
+- [x] **Restore drill:** Run at least one end-to-end restore test (OpenBao Raft snapshot and CloudNativePG recovery) to verify backups are usable. Done on 2026-12-25 for OpenBao and the Keycloak database. Forgejo and Headscale were tested in containers with made-up data, and Vaultwarden from the bucket. Forgejo and Headscale are still to be tested from the bucket.
+- [x] **Second copy outside OCI:** Copy the encrypted backups to Google Drive every day. Live since 2026-12-25. Still to do: decrypt one copy by hand.
+- [ ] **Encrypt backups before upload:** Give every backup job the same `age` encryption as the Google Drive copy.
+- [ ] **Loss of the OCI account:** Write and test the recovery of Keycloak, Headscale and the backups from the Google Drive copies.
 
 ---
 
@@ -74,33 +77,36 @@ Target bucket: OCI Object Storage `homelab-backups` (already provisioned via Cro
 ## Phase 7 — Security, Policy & Zero-Trust
 
 - [ ] **Gateway-level SSO (`SecurityPolicy`):** Configure Envoy Gateway OIDC `SecurityPolicy` so internal apps without native OIDC sit behind Keycloak authentication.
-- [x] **Cilium NetworkPolicies:** Enforce least-privilege east-west traffic rules (for example, restrict OpenBao port `8200` to ESO and Envoy, and restrict `pg-shared:5432` to Keycloak). In place for OpenBao and `pg-shared`; other workloads are still open.
-- [ ] **Admission guardrails:** Deploy Kyverno or native Kubernetes `ValidatingAdmissionPolicy` rules to block `:latest` tags, require memory limits, and restrict privileged namespaces.
+- [x] **Cilium NetworkPolicies:** Enforce least-privilege east-west traffic rules (for example, restrict OpenBao port `8200` to ESO and Envoy, and restrict `pg-shared:5432` to Keycloak). In place for OpenBao and `pg-shared`; other workloads are still open. Forgejo, Vaultwarden and the demo app followed. OCI is in progress.
+- [ ] **Admission guardrails:** Deploy Kyverno or native Kubernetes `ValidatingAdmissionPolicy` rules to block `:latest` tags, require memory limits, and restrict privileged namespaces. Native policies are live on both clusters, but they only warn so far.
 - [ ] **Vulnerability scanning:** Deploy Trivy Operator for continuous CVE and misconfiguration scanning across both clusters.
 - [x] **Firewall cleanup:** Restrict `admin_cidrs` in `oracle/terraform/env/main.tfvars` away from `0.0.0.0/0`.
 - [ ] **DNSSEC cleanup:** Delete the orphaned deSEC `DS 26803` record in Spaceship DNSSEC settings (retaining Cloudflare `DS 2371`).
+- [ ] **Keycloak hardening:** Parts A and B of the prepared change.
+- [ ] **CrowdSec detection:** Parse the Envoy access log.
+- [ ] **Firewall on the OCI node:** Evaluate the Talos ingress firewall as a second layer.
 
 ---
 
 ## Phase 8 — Split-Horizon DNS (Blocky) & Homelab Portal
 
-- [ ] **Blocky DNS:** Deploy Blocky on Proxmox as a declarative, GitOps-managed DNS server for LAN and Headscale clients, providing ad/tracker blocking and local split-horizon resolution for `*.home.vrtexe.com` so internal services remain reachable if WAN connectivity drops.
-- [ ] **Homelab Portal:** Deploy `Homepage` or `Glance` at `https://home.vrtexe.com` with live status widgets for Proxmox, Argo CD, Forgejo, OpenBao, CrowdSec, Blocky, and backups.
+- [ ] **Blocky DNS:** Deploy Blocky on Proxmox as a declarative, GitOps-managed DNS server for LAN and Headscale clients, providing ad/tracker blocking and local split-horizon resolution for `*.home.vrtexe.com` so internal services remain reachable if WAN connectivity drops. Blocky runs since 2026-12-25, but no device uses it yet.
+- [ ] **Homelab Portal:** Deploy `Homepage` (services) and `Glance` (reading) under `*.cloud.vrtexe.com` behind the Keycloak login, with live status widgets for Proxmox, Argo CD, Forgejo, OpenBao, CrowdSec, Blocky, and backups.
 
 ---
 
 ## Phase 9 — Lightweight Observability & Alerting
 
 - [ ] **Metrics and logs:** Deploy VictoriaMetrics, VictoriaLogs, Fluent Bit (or Grafana Alloy), Grafana (with Keycloak OIDC), and Alertmanager for dashboards and alerts covering Proxmox VMs, Talos nodes, `kube-apiserver` memory, Envoy Gateway, CrowdSec, Blocky, Trivy, and backup jobs.
-- [ ] **Push notifications:** Deploy `ntfy` for real-time push alerts from Alertmanager, Argo CD, CrowdSec, and backup CronJobs.
-- [ ] **Uptime monitoring:** Deploy Gatus or Uptime Kuma to monitor internal and public endpoints and TLS certificate expiry.
+- [x] **Push notifications:** Deploy `ntfy` for real-time push alerts from Alertmanager, Argo CD, CrowdSec, and backup CronJobs. Live for Gatus and the backup checks. Both phones still have to be set up.
+- [x] **Uptime monitoring:** Deploy Gatus or Uptime Kuma to monitor internal and public endpoints and TLS certificate expiry. Gatus is in place.
 - [ ] **Outside check for outages at home:** Let Proxmox and OCI each send a regular ping to healthchecks.io, which sends an email when the pings stop. Alerts from the home cluster cannot report its own outage. Alternative without another account: Gatus on OCI with a heartbeat check.
 
 ---
 
 ## Phase 10 — Personal Self-Hosted Apps (Optional)
 
-- [ ] **Vaultwarden:** Personal password manager (kept separate from OpenBao).
+- [ ] **Vaultwarden:** Personal password manager (kept separate from OpenBao). Runs since 2026-12-25 with Keycloak login, and its restore was tested.
 - [ ] **Paperless-ngx:** Searchable PDF and document OCR archive with Keycloak OIDC (scale-to-zero candidate via Phase 1).
 - [ ] **Lightweight productivity tools:** Miniflux (RSS), Karakeep or Linkding (bookmarks), and Stirling-PDF (all lightweight, OIDC-friendly, and scale-to-zero friendly).
 - [ ] **Immich:** Self-hosted photo backup once bulk storage is attached to Proxmox.
@@ -111,3 +117,5 @@ Target bucket: OCI Object Storage `homelab-backups` (already provisioned via Cro
 
 - [ ] Enable **Enforce HTTPS** for `openagentmap.vrtexe.com` in GitHub Pages once the negative DNS cache clears.
 - [ ] Switch the personal laptop (`fedora`) from default Tailscale.com back onto self-hosted Headscale (`https://headscale.cloud.vrtexe.com`) via Keycloak OIDC when ready.
+- [ ] Join the Mac and both phones to Headscale, so that the home services are reachable from outside.
+- [ ] Plan regular updates of Talos, Kubernetes, Cilium and the Proxmox host.
