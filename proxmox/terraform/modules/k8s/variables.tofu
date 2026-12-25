@@ -4,7 +4,7 @@ variable "cluster_vip_shared_ip" {
 
 variable "kubernetes_version" {
   type    = string
-  default = "1.36.1"
+  default = "1.36.8"
 }
 
 variable "cluster_name" {
