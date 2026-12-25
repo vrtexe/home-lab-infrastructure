@@ -10,6 +10,12 @@ variable "proxmox_token_secret" {
   sensitive   = true
 }
 
+variable "proxmox_oidc_client_secret" {
+  description = "Secret of the Keycloak client proxmox, same value as OpenBao keycloak/clients/proxmox"
+  type        = string
+  sensitive   = true
+}
+
 variable "proxmox_server" {
   description = "Proxmox server URL"
   type        = string
