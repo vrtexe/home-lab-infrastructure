@@ -94,6 +94,7 @@ Target bucket: OCI Object Storage `homelab-backups` (already provisioned via Cro
 - [ ] **Metrics and logs:** Deploy VictoriaMetrics, VictoriaLogs, Fluent Bit (or Grafana Alloy), Grafana (with Keycloak OIDC), and Alertmanager for dashboards and alerts covering Proxmox VMs, Talos nodes, `kube-apiserver` memory, Envoy Gateway, CrowdSec, Blocky, Trivy, and backup jobs.
 - [ ] **Push notifications:** Deploy `ntfy` for real-time push alerts from Alertmanager, Argo CD, CrowdSec, and backup CronJobs.
 - [ ] **Uptime monitoring:** Deploy Gatus or Uptime Kuma to monitor internal and public endpoints and TLS certificate expiry.
+- [ ] **Outside check for outages at home:** Let Proxmox and OCI each send a regular ping to healthchecks.io, which sends an email when the pings stop. Alerts from the home cluster cannot report its own outage. Alternative without another account: Gatus on OCI with a heartbeat check.
 
 ---
 
