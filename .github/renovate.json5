@@ -1,0 +1,91 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended"],
+
+  automerge: false,
+  platformAutomerge: false,
+  prConcurrentLimit: 5,
+  prHourlyLimit: 2,
+  rebaseWhen: "conflicted",
+  // Release notes name the flaws a version fixes, and this repository is public
+  fetchChangeLogs: "off",
+  prHeader: "Merging changes nothing that runs. The next tofu apply does.",
+
+  // GitHub's dependency alerts do not cover these files, and the job's token cannot read them
+  vulnerabilityAlerts: { enabled: false },
+
+  minimumReleaseAge: "7 days",
+  patch: { minimumReleaseAge: "3 days" },
+  major: { dependencyDashboardApproval: true },
+
+  customManagers: [
+    {
+      description: "Helm charts in *_config variables",
+      customType: "regex",
+      managerFilePatterns: ["/^(oracle|proxmox)/terraform/.+\\.tofu$/"],
+      matchStrings: [
+        "chart\\s*=\\s*optional\\(string, \"(?<depName>[^\"]+)\"\\)\\s+version\\s*=\\s*optional\\(string, \"(?<currentValue>[^\"]+)\"\\)\\s+repository\\s*=\\s*optional\\(string, \"(?<registryUrl>[^\"]+)\"\\)",
+      ],
+      datasourceTemplate: "helm",
+    },
+    {
+      customType: "regex",
+      managerFilePatterns: ["/^(oracle|proxmox)/terraform/.+\\.tofu$/"],
+      matchStrings: ["variable \"talos_image\" \\{[^}]*?version\\s*=\\s*optional\\(string, \"(?<currentValue>[^\"]+)\"\\)"],
+      depNameTemplate: "talos-linux",
+      packageNameTemplate: "github.com/siderolabs/talos",
+      datasourceTemplate: "go",
+    },
+    {
+      customType: "regex",
+      managerFilePatterns: ["/^(oracle|proxmox)/terraform/.+\\.tofu$/"],
+      matchStrings: ["variable \"kubernetes_version\" \\{[^}]*?default\\s*=\\s*\"(?<currentValue>[^\"]+)\""],
+      depNameTemplate: "kubernetes-version",
+      packageNameTemplate: "k8s.io/kubernetes",
+      datasourceTemplate: "go",
+      extractVersionTemplate: "^v(?<version>.+)$",
+      versioningTemplate: "semver",
+    },
+  ],
+
+  packageRules: [
+    // The OCI registries give no release dates, these indexes list the same charts with dates
+    { matchDepNames: ["cilium"], registryUrls: ["https://helm.cilium.io"] },
+    { matchDepNames: ["argo-cd", "argocd-apps"], registryUrls: ["https://argoproj.github.io/argo-helm"] },
+
+    // One line at a time: patches are proposed, a new minor needs a tick in the Dependency Dashboard
+    {
+      matchDepNames: ["talos-linux", "kubernetes-version", "cilium"],
+      separateMinorPatch: true,
+      separateMultipleMinor: true,
+      separateMultipleMajor: true,
+      minor: { dependencyDashboardApproval: true },
+      prHeader: "Upgrade the cluster first and merge on the same day. Otherwise a later tofu apply can send the old version again.",
+    },
+    { matchDepNames: ["talos-linux"], commitMessageTopic: "Talos Linux", prPriority: 10 },
+    { matchDepNames: ["kubernetes-version"], commitMessageTopic: "Kubernetes", prPriority: 10 },
+    // The clusters are upgraded on different days, so each gets its own proposal
+    {
+      matchDepNames: ["talos-linux", "kubernetes-version", "cilium"],
+      matchFileNames: ["oracle/**"],
+      additionalBranchPrefix: "oracle-",
+      commitMessageSuffix: "on Oracle",
+    },
+    {
+      matchDepNames: ["talos-linux", "kubernetes-version", "cilium"],
+      matchFileNames: ["proxmox/**"],
+      additionalBranchPrefix: "proxmox-",
+      commitMessageSuffix: "on Proxmox",
+    },
+    {
+      matchDepNames: ["flux2", "flux2-sync"],
+      dependencyDashboardApproval: true,
+      prHeader: "The next tofu apply after merging starts all Flux controllers again, which are scaled to zero on purpose.",
+    },
+    {
+      matchDepNames: ["argo-cd"],
+      prHeader: "A new chart version can contain a new Argo CD minor version, so read its upgrade notes. Remove an image override in the values first, or the old Argo CD stays.",
+    },
+    { matchDepNames: ["docker.io/renovate/renovate"], schedule: ["* 0-6 1 * *"] },
+  ],
+}
