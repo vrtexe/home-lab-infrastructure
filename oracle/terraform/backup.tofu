@@ -27,6 +27,7 @@ resource "oci_identity_user" "s3" {
 
   compartment_id = var.tenancy_ocid
   name           = each.key
+  email          = "${each.key}@vrtexe.com" # OCI requires one; no mailbox needed
   description    = "S3 access to bucket ${each.value} only"
 }
 
