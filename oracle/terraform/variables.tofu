@@ -54,13 +54,18 @@ variable "availability_domain_index" {
 }
 
 variable "admin_cidrs" {
-  description = "CIDRs allowed to reach the Talos and Kubernetes APIs; set to your own IP (x.x.x.x/32)"
+  description = "Extra CIDRs allowed to reach the Talos and Kubernetes APIs. Normally [], because the home-address job keeps the home address allowed; set your own IP (x.x.x.x/32) while building the cluster or when that job is down"
   type        = list(string)
 
   validation {
-    condition     = length(var.admin_cidrs) > 0 && alltrue([for c in var.admin_cidrs : can(cidrhost(c, 0)) && !endswith(c, "/0")])
+    condition     = alltrue([for c in var.admin_cidrs : can(cidrhost(c, 0)) && !endswith(c, "/0")])
     error_message = "admin_cidrs must be valid CIDRs and must not be open to the whole internet (/0)."
   }
+}
+
+variable "home_address_public_key" {
+  description = "Public half (PEM) of the API key of the home-address job; the private half is only in OpenBao"
+  type        = string
 }
 
 variable "console_ssh_public_key_path" {

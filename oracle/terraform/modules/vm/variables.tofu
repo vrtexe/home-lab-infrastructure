@@ -8,6 +8,11 @@ variable "subnet_id" {
   type        = string
 }
 
+variable "nsg_ids" {
+  description = "OCIDs of the network security groups the nodes belong to"
+  type        = list(string)
+}
+
 variable "availability_domain_index" {
   description = "Index into the region's availability domains (A1 capacity differs per AD)"
   type        = number

@@ -30,6 +30,7 @@ module "vm" {
 
   compartment_id            = local.compartment_id
   subnet_id                 = module.network.subnet_id
+  nsg_ids                   = [oci_core_network_security_group.admin.id]
   availability_domain_index = var.availability_domain_index
   cluster_name              = var.cluster_name
   talos_image               = module.iso.image_data

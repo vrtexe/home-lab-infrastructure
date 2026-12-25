@@ -129,6 +129,10 @@ resource "oci_core_subnet" "nodes" {
   prohibit_public_ip_on_vnic = false
 }
 
+output "vcn_id" {
+  value = oci_core_vcn.this.id
+}
+
 output "subnet_id" {
   value = oci_core_subnet.nodes.id
 }

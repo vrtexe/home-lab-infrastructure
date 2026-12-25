@@ -33,6 +33,7 @@ resource "oci_core_instance" "node" {
 
   create_vnic_details {
     subnet_id        = var.subnet_id
+    nsg_ids          = var.nsg_ids
     assign_public_ip = true
     private_ip       = each.value.private_ip
     hostname_label   = each.value.name

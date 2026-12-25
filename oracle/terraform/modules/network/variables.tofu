@@ -25,6 +25,6 @@ variable "subnet_cidr" {
 }
 
 variable "admin_cidrs" {
-  description = "CIDRs allowed to reach the Talos (50000) and Kubernetes (6443) APIs"
+  description = "Extra CIDRs allowed to reach the Talos (50000) and Kubernetes (6443) APIs"
   type        = list(string)
 }
