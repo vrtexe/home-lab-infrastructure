@@ -4,7 +4,7 @@
 
   automerge: false,
   platformAutomerge: false,
-  prConcurrentLimit: 5,
+  prConcurrentLimit: 10,
   prHourlyLimit: 2,
   rebaseWhen: "conflicted",
   // Release notes name the flaws a version fixes, and this repository is public
