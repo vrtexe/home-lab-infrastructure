@@ -2,7 +2,7 @@ variable "cilium_config" {
   type = object({
     name       = optional(string, "cilium")
     chart      = optional(string, "cilium")
-    version    = optional(string, "1.19.5")
+    version    = optional(string, "1.19.12")
     repository = optional(string, "oci://quay.io/cilium/charts")
     operator = optional(object({
       replicas = optional(number, 1)
