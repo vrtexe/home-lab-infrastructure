@@ -86,6 +86,7 @@
       matchDepNames: ["argo-cd"],
       prHeader: "A new chart version can contain a new Argo CD minor version, so read its upgrade notes. Remove an image override in the values first, or the old Argo CD stays.",
     },
-    { matchDepNames: ["docker.io/renovate/renovate"], schedule: ["* 0-6 1 * *"] },
+    // GitHub starts the job hours late, so a single night would never match
+    { matchDepNames: ["docker.io/renovate/renovate"], schedule: ["* * 1-7 * *"] },
   ],
 }
